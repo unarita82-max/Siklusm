@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian Online Aman</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        #start-container {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 420px;
+            width: 90%;
+            box-sizing: border-box;
+        }
+        .logo-school {
+            width: 100px;
+            height: auto;
+            margin-bottom: 15px;
+        }
+        .checkbox-container {
+            margin: 20px 0;
+            text-align: left;
+            font-size: 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ffeeba;
+        }
+        .checkbox-container input {
+            margin-top: 3px;
+            cursor: pointer;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        button:hover:not(:disabled) {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        #exam-container {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        #warning-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 0, 0, 0.9);
+            color: white;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            text-align: center;
+            padding: 20px;
+        }
+        /* Elemen UI Tambahan Saat Ujian */
+        #timer-display {
+            display: none;
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            z-index: 999;
+            pointer-events: none;
+            letter-spacing: 1px;
+        }
+        #end-exam-btn {
+            display: none;
+            position: fixed;
+            bottom: 15px;
+            left: 15px;
+            background-color: #dc3545;
+            z-index: 999;
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+        #end-exam-btn:hover {
+            background-color: #c82333;
+        }
+        /* Desain area reset token pengawas */
+        #token-container {
+            display: none;
+            margin-top: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            max-width: 320px;
+            width: 100%;
+        }
+        #token-input {
+            padding: 8px;
+            font-size: 16px;
+            text-align: center;
+            border-radius: 4px;
+            border: none;
+            width: 80%;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .btn-token {
+            background-color: #28a745;
+            padding: 8px 20px;
+            font-size: 14px;
+        }
+        .btn-token:hover {
+            background-color: #218838;
+        }
+        /* Desain Kontainer Tombol Pilihan Saat Terkunci */
+        #lock-options-container {
+            display: none;
+            margin-top: 20px;
+            gap: 15px;
+        }
+        .btn-lock-action {
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+        #btn-action-unlock {
+            background-color: #28a745;
+        }
+        #btn-action-unlock:hover {
+            background-color: #218838;
+        }
+        #btn-action-terminate {
+            background-color: #343a40;
+        }
+        #btn-action-terminate:hover {
+            background-color: #23272b;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="timer-display">60:00</div>
+
+    <div id="start-container">
+        <img src="https://iili.io/CaSW80X.md.png" alt="Logo SMAN 1 Nunukan" class="logo-school">
+        <h2>Ujian Online Resmi</h2>
+        <p><strong>PENTING:</strong> Ujian ini menggunakan sistem keamanan otomatis. Jika Anda keluar dari mode layar penuh atau membuka aplikasi lain, ujian akan terkunci.</p>
+        
+        <div class="checkbox-container">
+            <input type="checkbox" id="agree-check" onchange="toggleStartButton()">
+            <label for="agree-check">Saya mengerti aturan ujian ini dan siap mematikan seluruh notifikasi demi kelancaran ujian.</label>
+        </div>
+
+        <button id="btn-start" onclick="startExam()" disabled>Mulai Ujian (Layar Penuh)</button>
+    </div>
+
+    <div id="exam-container">
+        <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSefT2VtJbvc0xLbbDE7zLGJqshrcKbJGV3sq26CEZpLbzH-iQ/viewform" allow="fullscreen"></iframe>
+    </div>
+
+    <button id="end-exam-btn" onclick="triggerEndExam()">Selesai Ujian</button>
+
+    <div id="warning-overlay">
+        <h1>PELANGGARAN TERDETEKSI!</h1>
+        <p id="warning-text">Anda terdeteksi meninggalkan halaman ujian.</p>
+        <p>Jumlah Pelanggaran: <span id="cheat-count">0</span>/3</p>
+        <br>
+        <button id="btn-kembali" onclick="kembaliKeUjian()">Kembali ke Ujian</button>
+
+        <div id="token-container">
+            <p style="font-size: 14px; margin-bottom: 8px;">Silakan masukkan kode akses unlock pengawas:</p>
+            <input type="text" id="token-input" placeholder="KODE AKSES">
+            <br>
+            <button class="btn-token" onclick="verifikasiToken()">Buka Kunci</button>
+        </div>
+
+        <div id="lock-options-container">
+            <button id="btn-action-unlock" class="btn-lock-action" onclick="tampilkanFormToken()">BUKA KUNCI</button>
+            <button id="btn-action-terminate" class="btn-lock-action" onclick="selesaiUjianMurni()">SELESAIKAN UJIAN</button>
+        </div>
+    </div>
+
+    <script>
+        let cheatCount = 0;
+        const maxCheats = 3;
+        let examDuration = 60 * 60; // 60 menit dalam detik
+        let countdownInterval;
+        const SECRET_TOKEN = "SMANSARAMAH";
+
+        const startContainer = document.getElementById('start-container');
+        const examContainer = document.getElementById('exam-container');
+        const warningOverlay = document.getElementById('warning-overlay');
+        const cheatCountElement = document.getElementById('cheat-count');
+        const warningText = document.getElementById('warning-text');
+        const btnKembali = document.getElementById('btn-kembali');
+        
+        const agreeCheck = document.getElementById('agree-check');
+        const btnStart = document.getElementById('btn-start');
+        const timerDisplay = document.getElementById('timer-display');
+        const endExamBtn = document.getElementById('end-exam-btn');
+        const tokenContainer = document.getElementById('token-container');
+        const tokenInput = document.getElementById('token-input');
+        const lockOptionsContainer = document.getElementById('lock-options-container');
+
+        // Mengaktifkan/nonaktifkan tombol Mulai berdasarkan checkbox
+        function toggleStartButton() {
+            btnStart.disabled = !agreeCheck.checked;
+        }
+
+        function startExam() {
+            // Aktifkan Fullscreen
+            let elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen();
+            } else if (elem.webkitRequestFullscreen) { /* Safari / iOS */
+                elem.webkitRequestFullscreen();
+            } else if (elem.msRequestFullscreen) {
+                elem.msRequestFullscreen();
+            }
+
+            // Sembunyikan tombol mulai, tampilkan ujian & elemen UI ujian
+            startContainer.style.display = 'none';
+            examContainer.style.display = 'block';
+            timerDisplay.style.display = 'block';
+            endExamBtn.style.display = 'block';
+
+            // Jalankan Timer jika belum berjalan
+            if (!countdownInterval) {
+                startTimer();
+            }
+        }
+
+        // Fungsi Timer 60 Menit
+        function startTimer() {
+            countdownInterval = setInterval(function() {
+                let minutes = Math.floor(examDuration / 60);
+                let seconds = examDuration % 60;
+
+                // Format dua digit angka (00:00)
+                minutes = minutes < 10 ? '0' + minutes : minutes;
+                seconds = seconds < 10 ? '0' + seconds : seconds;
+
+                timerDisplay.innerText = minutes + ':' + seconds;
+
+                if (examDuration <= 0) {
+                    clearInterval(countdownInterval);
+                    waktuHabis();
+                }
+                examDuration--;
+            }, 1000);
+        }
+
+        // Aksi ketika waktu habis
+        function waktuHabis() {
+            alert("Waktu ujian telah habis!");
+            selesaiUjianMurni();
+        }
+
+        // Fungsi Tombol Selesai Ujian di Kiri Bawah
+        function triggerEndExam() {
+            let konfirmasi = confirm("Apakah Anda benar-benar yakin ingin menyelesaikan ujian ini?\nPastikan Anda sudah menekan tombol 'Kirim/Submit' di dalam Google Form terlebih dahulu.");
+            if (konfirmasi) {
+                selesaiUjianMurni();
+            }
+        }
+
+        function selesaiUjianMurni() {
+            clearInterval(countdownInterval);
+            // Keluar dari mode fullscreen jika didukung
+            if (document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            }
+            
+            // Tampilkan halaman akhir
+            examContainer.style.display = 'none';
+            timerDisplay.style.display = 'none';
+            endExamBtn.style.display = 'none';
+            warningOverlay.style.display = 'none';
+            lockOptionsContainer.style.display = 'none';
+            tokenContainer.style.display = 'none';
+            
+            // Mengubah tampilan start-container menjadi pesan penutup
+            startContainer.innerHTML = `
+                <img src="https://iili.io/CaSW80X.md.png" alt="Logo SMAN 1 Nunukan" class="logo-school">
+                <h2>Ujian Selesai</h2>
+                <p>Terima kasih telah mengikuti ujian dengan jujur. Anda diperbolehkan meninggalkan halaman ini.</p>
+            `;
+            startContainer.style.display = 'block';
+        }
+
+        // 1. Deteksi Ganti Tab / Pindah Aplikasi (Visibility API)
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                prosesPelanggaran("Anda terdeteksi keluar dari aplikasi/tab ujian!");
+            }
+        });
+
+        // 2. Deteksi Keluar dari Mode Fullscreen
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+
+        function handleFullscreenChange() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                // Jika ujian sedang berjalan tetapi mendadak keluar dari fullscreen
+                if (examContainer.style.display === 'block') {
+                    prosesPelanggaran("Anda keluar dari mode Layar Penuh (Fullscreen)!");
+                }
+            }
+        }
+
+        // Fungsi memproses pelanggaran
+        function prosesPelanggaran(pesan) {
+            cheatCount++;
+            cheatCountElement.innerText = cheatCount;
+            warningText.innerText = pesan;
+            
+            // Tampilkan overlay peringatan
+            warningOverlay.style.display = 'flex';
+
+            if (cheatCount >= maxCheats) {
+                warningText.innerHTML = "<strong>Ujian Anda Telah Dikunci Permanen!</strong><br>Anda telah melebihi batas maksimal kecurangan (3 kali). Sila lapor ke pengawas ruangan untuk pemeriksaan.";
+                btnKembali.style.display = 'none'; // Sembunyikan tombol kembali biasa
+                lockOptionsContainer.style.display = 'flex'; // Tampilkan dua pilihan tombol baru di bawah
+            }
+        }
+
+        function kembaliKeUjian() {
+            warningOverlay.style.display = 'none';
+            startExam(); // Paksa masuk fullscreen lagi
+        }
+
+        // Membuka form input token saat tombol BUKA KUNCI ditekan
+        function tampilkanFormToken() {
+            tokenContainer.style.display = 'block';
+        }
+
+        // Fungsi Memproses Verifikasi Token Pengawas
+        function verifikasiToken() {
+            const inputVal = tokenInput.value.trim().toUpperCase();
+            if (inputVal === SECRET_TOKEN) {
+                alert("Verifikasi Berhasil! Kunci ujian dibuka. Silakan lanjutkan pengerjaan.");
+                cheatCount = 0; // Reset pelanggaran ke nol
+                tokenInput.value = ""; // Bersihkan kolom text
+                tokenContainer.style.display = 'none'; // Sembunyikan form token kembali
+                lockOptionsContainer.style.display = 'none'; // Sembunyikan opsi tombol pengunci
+                btnKembali.style.display = 'inline-block'; // Munculkan kembali tombol navigasi ujian biasa
+                kembaliKeUjian();
+            } else {
+                alert("Kode akses salah atau tidak valid! Hubungi pengawas ruangan Anda.");
+            }
+        }
+
+        // Mencegah Klik Kanan
+        document.addEventListener('contextmenu', event => event.preventDefault());
+    </script>
+</body>
+</html>
